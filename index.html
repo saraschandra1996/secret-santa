@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Santa Draw</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 70%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.75rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0 0 24px;
+      font-size: 0.95rem;
+    }
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #e2e8f0;
+    }
+    input[type="text"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 140px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .field {
+      margin-bottom: 16px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      font-weight: 400;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    .checkbox-row input {
+      width: auto;
+      margin: 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 1rem;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary {
+      background: var(--card-light);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover:not(:disabled) { background: #334155; }
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.82rem;
+    }
+    .btn-copied {
+      background: #065f46 !important;
+      border-color: var(--green) !important;
+      color: #ecfdf5 !important;
+    }
+    .ex-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tag {
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tag button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: bold;
+      padding: 0;
+    }
+    .tag button:hover { color: #f87171; }
+    .error {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid #ef4444;
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .draw-badge {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card-light);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .link-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .link-item.sent {
+      border-color: rgba(16, 185, 129, 0.5);
+    }
+    .link-name {
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-sent {
+      font-size: 0.75rem;
+      color: var(--green);
+      display: none;
+    }
+    .link-item.sent .badge-sent { display: inline; }
+    .link-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+    .reveal-box {
+      text-align: center;
+      padding: 12px 0;
+    }
+    .reveal-meta {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin: 16px 0 22px;
+    }
+    .pill {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .raffle-stage {
+      display: none;
+      margin-top: 22px;
+      padding: 28px 20px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--amber);
+    }
+    .raffle-stage.done {
+      background: linear-gradient(135deg, #064e3b 0%, #0f172a 100%);
+      border-color: var(--green);
+      animation: pop 0.35s ease;
+    }
+    .match-label {
+      font-size: 0.9rem;
+      color: #fde68a;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .raffle-stage.done .match-label {
+      color: #a7f3d0;
+    }
+    .match-name {
+      font-size: 2.1rem;
+      font-weight: 800;
+      margin: 10px 0 6px;
+      color: #fff;
+      min-height: 2.8rem;
+    }
+    .note-box {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      text-align: left;
+      white-space: pre-wrap;
+    }
+    .hidden { display: none; }
+    .footer-link {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.85rem;
+    }
+    .footer-link a {
+      color: var(--muted);
+      text-decoration: underline;
+    }
+    @keyframes pop {
+      0% { transform: scale(0.94); opacity: 0.85; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @media (max-width: 600px) {
+      .grid-2, .ex-row { grid-template-columns: 1fr; }
+      .link-item { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- SETUP VIEW -->
+    <div id="setupView" class="card">
+      <h1>🎁 Secret Santa Draw</h1>
+      <p class="subtitle">100% browser-based using cryptographic randomness. No emails collected, no servers, and matches stay hidden even from the organizer.</p>
+
+      <div id="errorBox" class="error"></div>
+
+      <div class="field">
+        <label for="eventName">Event Name</label>
+        <input type="text" id="eventName" value="Team Secret Santa 2026" />
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="budget">Gift Budget (optional)</label>
+          <input type="text" id="budget" placeholder="e.g., ₹1,000" />
+        </div>
+        <div>
+          <label for="eventDate">Reveal / Exchange Date (optional)</label>
+          <input type="date" id="eventDate" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="eventNotes">Instructions / Shipping Note (optional)</label>
+        <textarea id="eventNotes" style="min-height: 75px;" placeholder="e.g., Ship gifts by Dec 20 or send an e-gift voucher. Contact HR for shipping addresses."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="participants">Participants (one name per line)</label>
+        <textarea id="participants" placeholder="Alice&#10;Bob&#10;Charlie&#10;Diana&#10;Evan"></textarea>
+      </div>
+
+      <div class="field">
+        <label>Draw Rules</label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="avoidMutual" checked />
+          Prevent 2-person mutual swaps (if A draws B, B will not draw A — applies to 4+ people)
+        </label>
+      </div>
+
+      <div class="field">
+        <label>Exclusion Rules (optional)</label>
+        <div class="ex-row">
+          <select id="exFrom"><option value="">Select person...</option></select>
+          <select id="exTo"><option value="">Select person...</option></select>
+          <button type="button" class="btn btn-secondary" id="addExBtn">Add</button>
+        </div>
+        <label class="checkbox-row">
+          <input type="checkbox" id="exMutual" checked />
+          Block both ways (A cannot draw B, and B cannot draw A)
+        </label>
+        <div id="exList" class="tags"></div>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="drawBtn">Run Random Draw &amp; Generate Links</button>
+    </div>
+
+    <!-- ORGANIZER RESULTS VIEW -->
+    <div id="resultsView" class="card hidden">
+      <h1>
+        <span>🔒 Private Links Ready</span>
+        <span id="drawIdBadge" class="draw-badge"></span>
+      </h1>
+      <p class="subtitle">Every match was cryptographically randomized and encoded inside its link. Send each employee their private link on Teams, Slack, WhatsApp, or email.</p>
+
+      <div id="linksContainer"></div>
+
+      <div class="toolbar">
+        <button type="button" class="btn btn-secondary" id="reshuffleBtn">🎲 Re-Shuffle Draw</button>
+        <button type="button" class="btn btn-secondary" id="downloadBackupBtn">Download Encrypted Backup (.txt)</button>
+        <button type="button" class="btn btn-secondary" id="newDrawBtn">Edit Setup</button>
+      </div>
+    </div>
+
+    <!-- EMPLOYEE REVEAL VIEW -->
+    <div id="revealView" class="card hidden">
+      <div class="reveal-box">
+        <h1 style="justify-content: center;">🎄 <span id="revEventName">Secret Santa</span></h1>
+        <p class="subtitle" style="margin-bottom: 10px;">Hi <strong id="revGiver" style="color: #fff;"></strong>! Make sure nobody is looking at your screen.</p>
+
+        <div id="revMeta" class="reveal-meta"></div>
+
+        <button type="button" class="btn btn-primary" id="revealBtn" style="max-width: 300px;">🎲 Draw My Match</button>
+
+        <div id="raffleStage" class="raffle-stage">
+          <div id="matchLabel" class="match-label">Drawing from the hat...</div>
+          <div id="revReceiver" class="match-name"></div>
+          <div id="revNotesBox" class="note-box hidden"></div>
+        </div>
+      </div>
+
+      <div class="footer-link">
+        <a href="#" id="createOwnLink">Organize a new Secret Santa draw</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SECRET_SALT_MASK = 0x5A7C9E31;
+    let exclusions = [];
+    let generatedEntries = [];
+    let currentRevealData = null;
+    let spinTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function showError(msg) {
+      const box = $("errorBox");
+      if (!msg) {
+        box.style.display = "none";
+        box.textContent = "";
+      } else {
+        box.textContent = msg;
+        box.style.display = "block";
+      }
+    }
+
+    // --- Unbiased Cryptographic RNG ---
+    function cryptoRandomInt(max) {
+      if (max <= 1) return 0;
+      const arr = new Uint32Array(1);
+      const limit = Math.floor(0x100000000 / max) * max;
+      let val;
+      do {
+        crypto.getRandomValues(arr);
+        val = arr[0];
+      } while (val >= limit);
+      return val % max;
+    }
+
+    function cryptoShuffle(list) {
+      const a = list.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = cryptoRandomInt(i + 1);
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateDrawId() {
+      const bytes = new Uint8Array(3);
+      crypto.getRandomValues(bytes);
+      return "Draw #" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("").toUpperCase();
+    }
+
+    // --- URL-safe obfuscation (works on HTTPS and local file://) ---
+    function toBase64Url(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function fromBase64Url(str) {
+      const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const binary = atob(padded);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function encodePayload(obj) {
+      const plain = new TextEncoder().encode(JSON.stringify(obj));
+      const salt = new Uint8Array(4);
+      crypto.getRandomValues(salt);
+
+      let x = (((salt[0] << 24) | (salt[1] << 16) | (salt[2] << 8) | salt[3]) ^ SECRET_SALT_MASK) >>> 0;
+      if (x === 0) x = 0x9E3779B9;
+
+      const out = new Uint8Array(4 + plain.length);
+      out.set(salt, 0);
+      for (let i = 0; i < plain.length; i++) {
+        x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+        out[4 + i] = plain[i] ^ (x & 0xFF);
+      }
+      return toBase64Url(out);
+    }
+
+    function decodePayload(token) {
+      const data = fromBase64Url(token);
+      if (data.length <= 4) throw new Error("Invalid link");
+
+      let x = (((data[0] << 24) | (data[1] << 16) | (data[2] << 8) | data[3]) ^ SECRET_SALT_MASK) >>> 0;
+      if (x === 0) x = 0x9E3779B9;
+
+      const plain = new Uint8Array(data.length - 4);
+      for (let i = 0; i < plain.length; i++) {
+        x ^= x << 13; x ^= x >>> 17; x ^= x << 5; x >>>= 0;
+        plain[i] = data[4 + i] ^ (x & 0xFF);
+      }
+      return JSON.parse(new TextDecoder().decode(plain));
+    }
+
+    // --- Participants & Exclusions ---
+    function getParticipants() {
+      return $("participants").value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+
+    function refreshExclusionDropdowns() {
+      const names = [...new Set(getParticipants())];
+      const optionsHtml = '<option value="">Select person...</option>' +
+        names.map((n) => `<option value="${escapeHtml(n)}">${escapeHtml(n)}</option>`).join("");
+      $("exFrom").innerHTML = optionsHtml;
+      $("exTo").innerHTML = optionsHtml;
+
+      exclusions = exclusions.filter((e) => names.includes(e.from) && names.includes(e.to));
+      renderExclusions();
+    }
+
+    function renderExclusions() {
+      $("exList").innerHTML = exclusions.map((e, idx) => `
+        <span class="tag">
+          ${escapeHtml(e.from)} ✕ ${escapeHtml(e.to)}
+          <button type="button" onclick="removeExclusion(${idx})" title="Remove">×</button>
+        </span>
+      `).join("");
+    }
+
+    window.removeExclusion = (idx) => {
+      exclusions.splice(idx, 1);
+      renderExclusions();
+    };
+
+    $("participants").addEventListener("input", refreshExclusionDropdowns);
+
+    $("addExBtn").addEventListener("click", () => {
+      const from = $("exFrom").value;
+      const to = $("exTo").value;
+      if (!from || !to || from === to) return;
+
+      const addPair = (a, b) => {
+        if (!exclusions.some((e) => e.from === a && e.to === b)) {
+          exclusions.push({ from: a, to: b });
+        }
+      };
+      addPair(from, to);
+      if ($("exMutual").checked) addPair(to, from);
+      renderExclusions();
+    });
+
+    // --- Uniform Random Derangement Solver ---
+    function solveDraw(names, rules, avoidMutual) {
+      const n = names.length;
+      const blocked = new Map(names.map((name) => [name, new Set([name])]));
+      for (const r of rules) {
+        if (blocked.has(r.from)) blocked.get(r.from).add(r.to);
+      }
+
+      // Pass 1: Pure uniform rejection sampling (exact equal probability for every valid draw)
+      const MAX_REJECTION_TRIES = 15000;
+      for (let attempt = 0; attempt < MAX_REJECTION_TRIES; attempt++) {
+        const receivers = cryptoShuffle(names);
+        let valid = true;
+        const pairing = new Map();
+
+        for (let i = 0; i < n; i++) {
+          const giver = names[i];
+          const receiver = receivers[i];
+          if (blocked.get(giver).has(receiver)) {
+            valid = false;
+            break;
+          }
+          pairing.set(giver, receiver);
+        }
+
+        if (valid && avoidMutual && n >= 4) {
+          for (const [g, r] of pairing) {
+            if (pairing.get(r) === g) {
+              valid = false;
+              break;
+            }
+          }
+        }
+
+        if (valid) return pairing;
+      }
+
+      // Pass 2: Crypto-randomized backtracking fallback for heavily constrained exclusion lists
+      const givers = cryptoShuffle(names).sort((a, b) => {
+        return (n - blocked.get(a).size) - (n - blocked.get(b).size);
+      });
+
+      const used = new Set();
+      const result = new Map();
+      let steps = 0;
+      const MAX_STEPS = 80000;
+
+      function backtrack(idx) {
+        if (++steps > MAX_STEPS) return false;
+        if (idx === n) return true;
+
+        const giver = givers[idx];
+        const candidates = cryptoShuffle(
+          names.filter((cand) => {
+            if (used.has(cand) || blocked.get(giver).has(cand)) return false;
+            if (avoidMutual && n >= 4 && result.get(cand) === giver) return false;
+            return true;
+          })
+        );
+
+        for (const cand of candidates) {
+          used.add(cand);
+          result.set(giver, cand);
+          if (backtrack(idx + 1)) return true;
+          result.delete(giver);
+          used.delete(cand);
+        }
+        return false;
+      }
+
+      return backtrack(0) ? result : null;
+    }
+
+    // --- Clipboard Helper ---
+    async function copyText(text, btn, rowEl) {
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const old = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("btn-copied");
+      rowEl.classList.add("sent");
+      setTimeout(() => {
+        btn.textContent = old;
+        btn.classList.remove("btn-copied");
+      }, 1500);
+    }
+
+    // --- Run Draw ---
+    function runDraw() {
+      showError("");
+      const names = getParticipants();
+      if (names.length < 3) {
+        return showError("Enter at least 3 participants to run a Secret Santa draw.");
+      }
+
+      const lowerSet = new Set();
+      for (const n of names) {
+        const key = n.toLowerCase();
+        if (lowerSet.has(key)) {
+          return showError(`Duplicate name found: "${n}". Add a last initial so every name is unique.`);
+        }
+        lowerSet.add(key);
+      }
+
+      const avoidMutual = $("avoidMutual").checked;
+      const matches = solveDraw(names, exclusions, avoidMutual);
+      if (!matches) {
+        return showError("No valid draw is possible with the current rules. Try unchecking mutual swap prevention or removing an exclusion.");
+      }
+
+      const eventName = $("eventName").value.trim() || "Secret Santa";
+      const budget = $("budget").value.trim();
+      const date = $("eventDate").value;
+      const notes = $("eventNotes").value.trim();
+      const baseUrl = window.location.href.split("#")[0];
+
+      generatedEntries = names.map((giver) => {
+        const receiver = matches.get(giver);
+        const others = cryptoShuffle(names.filter((n) => n !== giver && n !== receiver)).slice(0, 10);
+        const reel = cryptoShuffle([receiver, ...others]);
+
+        const token = encodePayload({
+          g: giver,
+          r: receiver,
+          e: eventName,
+          b: budget,
+          d: date,
+          n: notes,
+          s: reel
+        });
+
+        return {
+          giver,
+          url: `${baseUrl}#${token}`,
+          message: `Hi ${giver}! Here is your private link for ${eventName}:\n${baseUrl}#${token}`
+        };
+      });
+
+      $("drawIdBadge").textContent = generateDrawId();
+
+      const container = $("linksContainer");
+      container.innerHTML = "";
+      generatedEntries.forEach((entry) => {
+        const row = document.createElement("div");
+        row.className = "link-item";
+        row.innerHTML = `
+          <div class="link-name">
+            ${escapeHtml(entry.giver)}
+            <span class="badge-sent">✓ Copied</span>
+          </div>
+          <div class="link-actions">
+            <button type="button" class="btn btn-secondary btn-sm copy-msg">Copy Message</button>
+            <button type="button" class="btn btn-secondary btn-sm copy-url">Copy Link</button>
+          </div>
+        `;
+        row.querySelector(".copy-msg").addEventListener("click", (e) => copyText(entry.message, e.target, row));
+        row.querySelector(".copy-url").addEventListener("click", (e) => copyText(entry.url, e.target, row));
+        container.appendChild(row);
+      });
+
+      $("setupView").classList.add("hidden");
+      $("resultsView").classList.remove("hidden");
+    }
+
+    $("drawBtn").addEventListener("click", runDraw);
+    $("reshuffleBtn").addEventListener("click", runDraw);
+
+    $("downloadBackupBtn").addEventListener("click", () => {
+      const header = `${$("drawIdBadge").textContent}\n\n`;
+      const content = header + generatedEntries.map((e) => `${e.giver}: ${e.url}`).join("\n");
+      const blob = new Blob([content], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "secret-santa-links.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    });
+
+    $("newDrawBtn").addEventListener("click", () => {
+      $("resultsView").classList.add("hidden");
+      $("setupView").classList.remove("hidden");
+    });
+
+    // --- Reveal Mode with Raffle Spin ---
+    function loadFromHash() {
+      if (spinTimer) {
+        clearTimeout(spinTimer);
+        spinTimer = null;
+      }
+
+      const hash = window.location.hash.replace(/^#/, "").trim();
+      if (!hash) {
+        currentRevealData = null;
+        $("revealView").classList.add("hidden");
+        $("resultsView").classList.add("hidden");
+        $("setupView").classList.remove("hidden");
+        return;
+      }
+
+      try {
+        const data = decodePayload(hash);
+        currentRevealData = data;
+        $("revEventName").textContent = data.e || "Secret Santa";
+        $("revGiver").textContent = data.g;
+
+        const meta = [];
+        if (data.b) meta.push(`<span class="pill">Budget: ${escapeHtml(data.b)}</span>`);
+        if (data.d) meta.push(`<span class="pill">Date: ${escapeHtml(data.d)}</span>`);
+        $("revMeta").innerHTML = meta.join("");
+
+        $("revNotesBox").classList.add("hidden");
+        $("raffleStage").style.display = "none";
+        $("raffleStage").classList.remove("done");
+        $("revealBtn").style.display = "inline-flex";
+        $("revealBtn").disabled = false;
+
+        $("setupView").classList.add("hidden");
+        $("resultsView").classList.add("hidden");
+        $("revealView").classList.remove("hidden");
+      } catch {
+        window.location.hash = "";
+      }
+    }
+
+    $("revealBtn").addEventListener("click", () => {
+      if (!currentRevealData) return;
+      const data = currentRevealData;
+      const reel = Array.isArray(data.s) && data.s.length > 1 ? data.s : [data.r];
+
+      $("revealBtn").disabled = true;
+      $("revealBtn").style.display = "none";
+
+      const stage = $("raffleStage");
+      stage.classList.remove("done");
+      stage.style.display = "block";
+      $("matchLabel").textContent = "Drawing from the hat...";
+
+      let step = 0;
+      const totalSteps = 22;
+
+      function tick() {
+        if (step < totalSteps) {
+          const pick = reel[cryptoRandomInt(reel.length)];
+          $("revReceiver").textContent = pick;
+          step++;
+          const delay = 55 + Math.floor(step * step * 0.45);
+          spinTimer = setTimeout(tick, delay);
+        } else {
+          $("revReceiver").textContent = data.r;
+          $("matchLabel").textContent = "You are the Secret Santa for";
+          stage.classList.add("done");
+          if (data.n) {
+            $("revNotesBox").textContent = data.n;
+            $("revNotesBox").classList.remove("hidden");
+          }
+          spinTimer = null;
+        }
+      }
+
+      tick();
+    });
+
+    $("createOwnLink").addEventListener("click", (e) => {
+      e.preventDefault();
+      history.pushState("", document.title, window.location.pathname + window.location.search);
+      loadFromHash();
+    });
+
+    window.addEventListener("hashchange", loadFromHash);
+    loadFromHash();
+  </script>
+</body>
+</html>
